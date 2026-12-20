@@ -137,7 +137,7 @@ class ModelRegistry:
                 "name": "DistilBERT Fine-Tuned Transformer",
                 "kind": "transformer",
                 "architecture": "Transformer (DistilBERT 6-Layer Self-Attention)",
-                "version": "distilbert-base-uncased-finetuned-v1",
+                "version": "lxyuan/distilbert-base-multilingual-cased-sentiments-student",
                 "supports_neutral": True,
                 "classes": ["negative", "neutral", "positive"],
                 "is_default": False,
@@ -147,6 +147,8 @@ class ModelRegistry:
         return models
 
     def get_metrics(self, model_id: str) -> Optional[Dict]:
+        if model_id not in {"tfidf-logreg", "keras-lstm", "distilbert", "vader"}:
+            return None
         metrics_file = self.artifacts_dir / model_id / "metrics.json"
         if metrics_file.exists():
             try:

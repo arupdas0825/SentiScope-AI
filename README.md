@@ -224,13 +224,13 @@ Model evaluation was executed on the official, held-out test split of the **Card
 |---|---|---|---|
 | **Model Family** | Classical Machine Learning | Deep Neural Network | Rule-Based / Lexicon |
 | **Architecture** | TF-IDF (1-2 ngrams, 25k) + LogReg | Embedding(64) + BiLSTM(32) + Dense | Heuristic Rule Lexicon |
-| **Test Accuracy** | **58.56%** (~58.6%) | **56.18%** (~56.2%) | ~50.2% |
-| **Macro-Averaged F1** | **0.5836** (0.584) | **0.5611** (0.561) | 0.485 |
-| **Weighted-Averaged F1** | **0.5844** (0.584) | **0.5548** (0.555) | 0.501 |
-| **Negative Recall** | 68.58% | **75.81%** (Superior sensitivity) | 52.4% |
+| **Test Accuracy** | **58.56%** (~58.6%) | **56.18%** (~56.2%) | 52.96% |
+| **Macro-Averaged F1** | **0.5836** (0.584) | **0.5611** (0.561) | 0.5262 |
+| **Weighted-Averaged F1** | **0.5844** (0.584) | **0.5548** (0.555) | 0.5374 |
+| **Negative Recall** | 68.58% | **75.81%** (Superior sensitivity) | 54.81% |
 | **Training Duration** | **21.7 seconds** | **124.56 seconds** | N/A (Rule-based) |
 | **Parameter Count** | ~75,000 (sparse weights) | **795,011** (dense network) | ~9,000 lexical rules |
-| **Artifact Status** | rtifacts/models/tfidf-logreg/ | rtifacts/models/keras-lstm/ | Internal NLP engine |
+| **Artifact Status** | artifacts/models/tfidf-logreg/ | artifacts/models/keras-lstm/ | Internal NLP engine |
 
 > **Key Academic Insight:** On short, irregular Twitter text (TweetEval benchmark), classical linear models with sublinear n-gram TF-IDF perform competitively with lightweight recurrent networks due to vocabulary sparsity. However, **Model B (BiLSTM) demonstrates significantly superior negative sentiment recall (75.81% vs 68.58%)**, making it substantially better at capturing customer dissatisfaction and critical feedback.
 
@@ -253,7 +253,7 @@ ACTUAL Neg     2,724       1,014        234
        Neu     1,992       3,089        856
        Pos       336         659      1,380
 `
-*Plot Artifact: [rtifacts/models/tfidf-logreg/confusion_matrix.png](artifacts/models/tfidf-logreg/confusion_matrix.png)*
+*Plot Artifact: [artifacts/models/tfidf-logreg/confusion_matrix.png](artifacts/models/tfidf-logreg/confusion_matrix.png)*
 
 #### Model B: Keras Bidirectional LSTM
 `
@@ -263,7 +263,7 @@ ACTUAL Neg     3,011         715        246
        Neu     2,545       2,541        851
        Pos       451         575      1,349
 `
-*Plot Artifact: [rtifacts/models/keras-lstm/confusion_matrix.png](artifacts/models/keras-lstm/confusion_matrix.png)*
+*Plot Artifact: [artifacts/models/keras-lstm/confusion_matrix.png](artifacts/models/keras-lstm/confusion_matrix.png)*
 ---
 
 ## 8. Project Structure
@@ -555,3 +555,12 @@ This project is licensed under the **MIT License**. See the `LICENSE` file for d
 <div align="center">
   <sub>Developed by Arup Das & Teams · Department of Computer Science & Engineering (AI/ML) · Brainware University</sub>
 </div>
+
+## Reproducing transformer scores
+
+Install torch, transformers, safetensors, numpy, pydantic and scikit-learn.
+Run `python -m ml.evaluate_distilbert` from the repository root.
+This runs the actual three-class checkpoint on the full test split.
+The previous binary model's unverified scores were withdrawn. No substitute
+predictions are generated when the model is unavailable. Review the generated
+report before publishing. The VADER column reflects the stored evaluation.
