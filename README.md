@@ -232,7 +232,7 @@ Model evaluation was executed on the official, held-out test split of the **Card
 | **Parameter Count** | ~75,000 (sparse weights) | **795,011** (dense network) | ~9,000 lexical rules |
 | **Artifact Status** | artifacts/models/tfidf-logreg/ | artifacts/models/keras-lstm/ | Internal NLP engine |
 
-> **Key Academic Insight:** On short, irregular Twitter text (TweetEval benchmark), classical linear models with sublinear n-gram TF-IDF perform competitively with lightweight recurrent networks due to vocabulary sparsity. However, **Model B (BiLSTM) demonstrates significantly superior negative sentiment recall (75.81% vs 68.58%)**, making it substantially better at capturing customer dissatisfaction and critical feedback.
+> TF-IDF has the highest macro F1 among these runs. BiLSTM recovered more negative examples than TF-IDF, but its lower neutral recall reduced overall macro F1.
 
 ### B. Per-Class Breakdown — Model A vs Model B
 
@@ -564,3 +564,19 @@ This runs the actual three-class checkpoint on the full test split.
 The previous binary model's unverified scores were withdrawn. No substitute
 predictions are generated when the model is unavailable. Review the generated
 report before publishing. The VADER column reflects the stored evaluation.
+
+### Three-class DistilBERT evaluation
+
+[CPU evaluation run](https://github.com/arupdas0825/SentiScope-AI/actions/runs/50593628729) on 12,284 TweetEval test items using
+`lxyuan/distilbert-base-multilingual-cased-sentiments-student` (no local fine-tuning).
+
+| Accuracy | Macro F1 | Weighted F1 | Negative recall | Neutral recall | Positive recall |
+|---:|---:|---:|---:|---:|---:|
+| 43.59% | 0.3935 | 0.3284 | 78.42% | 3.25% | 86.19% |
+
+Only 193 of 5,937 neutral examples were recovered. The model predicted
+negative for 2,448 and positive for 3,296 of the remaining neutral examples.
+Use the default TF-IDF classifier for this domain. The multilingual model
+is experimental. Use a separate validation split for any future calibration.
+The test file hash and class-level results are in
+[metrics.json](artifacts/models/distilbert/metrics.json).

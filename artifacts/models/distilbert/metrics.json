@@ -1,0 +1,55 @@
+{
+  "model_id": "distilbert",
+  "model_version": "lxyuan/distilbert-base-multilingual-cased-sentiments-student",
+  "classes": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "test_sample_count": 12284,
+  "seconds_including_load": 394.37587084300003,
+  "test_sha256": "4b516b3bb5e8a38491deed7ed0882d902ec046478bb623ae9612484df81a9a5b",
+  "accuracy": 0.43593292087267993,
+  "macro_f1": 0.39353304118685467,
+  "weighted_f1": 0.32838006827349714,
+  "confusion_matrix": [
+    [
+      3115,
+      147,
+      710
+    ],
+    [
+      2448,
+      193,
+      3296
+    ],
+    [
+      297,
+      31,
+      2047
+    ]
+  ],
+  "per_class": {
+    "negative": {
+      "precision": 0.5315699658703071,
+      "recall": 0.7842396777442094,
+      "f1_score": 0.6336452400325467,
+      "support": 3972
+    },
+    "neutral": {
+      "precision": 0.5202156334231806,
+      "recall": 0.03250800067374095,
+      "f1_score": 0.06119213696892835,
+      "support": 5937
+    },
+    "positive": {
+      "precision": 0.3381794151660334,
+      "recall": 0.8618947368421053,
+      "f1_score": 0.48576174655908877,
+      "support": 2375
+    }
+  },
+  "evaluated_at": "2026-12-20T07:02:53Z",
+  "dataset_name": "TweetEval Sentiment (SemEval-2017 Task 4)",
+  "run_url": "https://github.com/arupdas0825/SentiScope-AI/actions/runs/50593628729"
+}
