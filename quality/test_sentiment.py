@@ -23,3 +23,13 @@ class Sentiment(unittest.TestCase):
                                 ("Macro-Averaged", f"{data['macro_f1']:.4f}"),
                                 ("Weighted-Averaged", f"{data['weighted_f1']:.4f}")]:
                 self.assertIn(value, next(x for x in lines if x.startswith("| **"+name)).split("|")[i])
+
+    def test_metrics_contract(self):
+        from backend.app.schemas.models import ModelEvaluationMetrics
+        for path in Path("artifacts/models").glob("*/metrics.json"):
+            model = ModelEvaluationMetrics(**json.loads(path.read_text()))
+            matrix = model.confusion_matrix
+            total = sum(map(sum, matrix))
+            self.assertEqual(total, 12284)
+            self.assertAlmostEqual(sum(matrix[i][i] for i in range(3))/total,
+                                   model.accuracy, delta=0.00005)

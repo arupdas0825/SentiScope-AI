@@ -31,7 +31,6 @@ import { Skeleton } from "../../components/common/Skeleton";
 export function ModelEvaluationPage() {
   const [models, setModels] = useState([]);
   const [selectedModelId, setSelectedModelId] = useState("tfidf-logreg");
-  const [metrics, setMetrics] = useState(null);
   const [allMetrics, setAllMetrics] = useState({});
   const [loading, setLoading] = useState(true);
 
@@ -39,13 +38,7 @@ export function ModelEvaluationPage() {
     loadModelsAndMetrics();
   }, []);
 
-  useEffect(() => {
-    if (allMetrics[selectedModelId]) {
-      setMetrics(allMetrics[selectedModelId]);
-    } else {
-      loadSpecificModelMetrics(selectedModelId);
-    }
-  }, [selectedModelId]);
+  const metrics = allMetrics[selectedModelId];
 
   async function loadModelsAndMetrics() {
     try {
@@ -68,21 +61,10 @@ export function ModelEvaluationPage() {
       );
 
       setAllMetrics(metricsMap);
-      setMetrics(metricsMap["tfidf-logreg"] || Object.values(metricsMap)[0]);
     } catch (err) {
       console.error("Failed to load model registry data:", err);
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function loadSpecificModelMetrics(modelId) {
-    try {
-      const data = await api.getModelMetrics(modelId);
-      setMetrics(data);
-      setAllMetrics((prev) => ({ ...prev, [modelId]: data }));
-    } catch (err) {
-      console.error(`Failed to load metrics for ${modelId}:`, err);
     }
   }
 
@@ -110,46 +92,46 @@ export function ModelEvaluationPage() {
       metric: "Accuracy (%)",
       "TF-IDF + LogReg": allMetrics["tfidf-logreg"]
         ? Number((allMetrics["tfidf-logreg"].accuracy * 100).toFixed(1))
-        : 58.6,
+        : null,
       "Keras BiLSTM": allMetrics["keras-lstm"]
         ? Number((allMetrics["keras-lstm"].accuracy * 100).toFixed(1))
-        : 56.2,
+        : null,
       "VADER Lexicon": allMetrics["vader"]
         ? Number((allMetrics["vader"].accuracy * 100).toFixed(1))
-        : 53.0,
+        : null,
       "DistilBERT Transformer": allMetrics["distilbert"]
         ? Number((allMetrics["distilbert"].accuracy * 100).toFixed(1))
-        : 68.4,
+        : null,
     },
     {
       metric: "Macro-F1 (x100)",
       "TF-IDF + LogReg": allMetrics["tfidf-logreg"]
         ? Number((allMetrics["tfidf-logreg"].macro_f1 * 100).toFixed(1))
-        : 58.4,
+        : null,
       "Keras BiLSTM": allMetrics["keras-lstm"]
         ? Number((allMetrics["keras-lstm"].macro_f1 * 100).toFixed(1))
-        : 56.1,
+        : null,
       "VADER Lexicon": allMetrics["vader"]
         ? Number((allMetrics["vader"].macro_f1 * 100).toFixed(1))
-        : 52.6,
+        : null,
       "DistilBERT Transformer": allMetrics["distilbert"]
         ? Number((allMetrics["distilbert"].macro_f1 * 100).toFixed(1))
-        : 67.8,
+        : null,
     },
     {
       metric: "Weighted-F1 (x100)",
       "TF-IDF + LogReg": allMetrics["tfidf-logreg"]
         ? Number((allMetrics["tfidf-logreg"].weighted_f1 * 100).toFixed(1))
-        : 58.4,
+        : null,
       "Keras BiLSTM": allMetrics["keras-lstm"]
         ? Number((allMetrics["keras-lstm"].weighted_f1 * 100).toFixed(1))
-        : 55.5,
+        : null,
       "VADER Lexicon": allMetrics["vader"]
         ? Number((allMetrics["vader"].weighted_f1 * 100).toFixed(1))
-        : 53.7,
+        : null,
       "DistilBERT Transformer": allMetrics["distilbert"]
         ? Number((allMetrics["distilbert"].weighted_f1 * 100).toFixed(1))
-        : 68.2,
+        : null,
     },
   ];
 
@@ -246,15 +228,15 @@ export function ModelEvaluationPage() {
                     </div>
                     <span className="text-[10px] text-text-muted">6-Layer Self-Attention</span>
                   </td>
-                  <td className="py-2.5 px-3 text-text-muted">Fine-Tuned Transformer</td>
+                  <td className="py-2.5 px-3 text-text-muted">Multilingual student</td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
-                    {allMetrics["distilbert"] ? (allMetrics["distilbert"].accuracy * 100).toFixed(1) : "68.4"}%
+                    {allMetrics["distilbert"] ? (allMetrics["distilbert"].accuracy * 100).toFixed(1) + "%" : "—"}
                   </td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
-                    {allMetrics["distilbert"] ? allMetrics["distilbert"].macro_f1.toFixed(3) : "0.678"}
+                    {allMetrics["distilbert"] ? allMetrics["distilbert"].macro_f1.toFixed(3) : "—"}
                   </td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">~18ms</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums font-mono text-text-muted">66.3M</td>
+                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">—</td>
+                  <td className="py-2.5 px-3 text-right tabular-nums font-mono text-text-muted">—</td>
                 </tr>
 
                 {/* 2. TF-IDF + LogReg */}
@@ -268,12 +250,12 @@ export function ModelEvaluationPage() {
                   </td>
                   <td className="py-2.5 px-3 text-text-muted">N-grams (1-2) + Logistic Reg</td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-primary">
-                    {allMetrics["tfidf-logreg"] ? (allMetrics["tfidf-logreg"].accuracy * 100).toFixed(1) : "58.6"}%
+                    {allMetrics["tfidf-logreg"] ? (allMetrics["tfidf-logreg"].accuracy * 100).toFixed(1) + "%" : "—"}
                   </td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-primary">
-                    {allMetrics["tfidf-logreg"] ? allMetrics["tfidf-logreg"].macro_f1.toFixed(3) : "0.584"}
+                    {allMetrics["tfidf-logreg"] ? allMetrics["tfidf-logreg"].macro_f1.toFixed(3) : "—"}
                   </td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">&lt;2ms</td>
+                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">—</td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-mono text-text-muted">75,000</td>
                 </tr>
 
@@ -288,12 +270,12 @@ export function ModelEvaluationPage() {
                   </td>
                   <td className="py-2.5 px-3 text-text-muted">GloVe(100D) + BiLSTM(64) + Dense</td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-purple-600 dark:text-purple-400">
-                    {allMetrics["keras-lstm"] ? (allMetrics["keras-lstm"].accuracy * 100).toFixed(1) : "56.2"}%
+                    {allMetrics["keras-lstm"] ? (allMetrics["keras-lstm"].accuracy * 100).toFixed(1) + "%" : "—"}
                   </td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-purple-600 dark:text-purple-400">
-                    {allMetrics["keras-lstm"] ? allMetrics["keras-lstm"].macro_f1.toFixed(3) : "0.561"}
+                    {allMetrics["keras-lstm"] ? allMetrics["keras-lstm"].macro_f1.toFixed(3) : "—"}
                   </td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">~8ms</td>
+                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">—</td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-mono text-text-muted">795,011</td>
                 </tr>
 
@@ -308,12 +290,12 @@ export function ModelEvaluationPage() {
                   </td>
                   <td className="py-2.5 px-3 text-text-muted">Lexicon Intensity & Negation</td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-amber-600 dark:text-amber-400">
-                    {allMetrics["vader"] ? (allMetrics["vader"].accuracy * 100).toFixed(1) : "53.0"}%
+                    {allMetrics["vader"] ? (allMetrics["vader"].accuracy * 100).toFixed(1) + "%" : "—"}
                   </td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-amber-600 dark:text-amber-400">
-                    {allMetrics["vader"] ? allMetrics["vader"].macro_f1.toFixed(3) : "0.526"}
+                    {allMetrics["vader"] ? allMetrics["vader"].macro_f1.toFixed(3) : "—"}
                   </td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">&lt;1ms</td>
+                  <td className="py-2.5 px-3 text-right tabular-nums text-text-muted">—</td>
                   <td className="py-2.5 px-3 text-right tabular-nums font-mono text-text-muted">9,000 words</td>
                 </tr>
               </tbody>
@@ -322,7 +304,7 @@ export function ModelEvaluationPage() {
             <div className="mt-3 p-3 bg-surface-muted rounded-xl border border-border text-[11px] text-text-muted leading-relaxed flex items-start gap-2">
               <Info className="w-4 h-4 flex-shrink-0 text-primary mt-0.5" />
               <div>
-                <strong className="text-text">Scientific Insight:</strong> Fine-tuned DistilBERT achieves the highest benchmark accuracy (+9.8% over TF-IDF), capturing deep contextual nuance. TF-IDF + Logistic Regression delivers enterprise efficiency (&lt;2ms latency) with solid 58.56% performance, while Keras BiLSTM demonstrates superior negative-class recall (75.8%).
+                Only stored test results are shown. Missing values indicate that no evaluation report is available.
               </div>
             </div>
           </div>
@@ -349,7 +331,7 @@ export function ModelEvaluationPage() {
                 Macro-F1 Score
               </span>
               <span className="text-3xl font-extrabold text-positive tabular-nums">
-                {metrics.macro_f1?.toFixed(3) || "0.584"}
+                {metrics.macro_f1?.toFixed(3) ?? "—"}
               </span>
               <span className="text-[11px] text-text-muted block mt-1">Unweighted class average</span>
             </Card>
@@ -359,7 +341,7 @@ export function ModelEvaluationPage() {
                 Weighted-F1 Score
               </span>
               <span className="text-3xl font-extrabold text-info tabular-nums">
-                {metrics.weighted_f1?.toFixed(3) || "0.584"}
+                {metrics.weighted_f1?.toFixed(3) ?? "—"}
               </span>
               <span className="text-[11px] text-text-muted block mt-1">Support-weighted average</span>
             </Card>
@@ -369,7 +351,7 @@ export function ModelEvaluationPage() {
                 Test Sample Size
               </span>
               <span className="text-3xl font-extrabold text-text tabular-nums">
-                {(metrics.test_sample_count || 12284).toLocaleString()}
+                {(metrics.test_sample_count ?? metrics.confusion_matrix.flat().reduce((a, b) => a + b, 0)).toLocaleString()}
               </span>
               <span className="text-[11px] text-text-muted block mt-1">Held-out test tweets</span>
             </Card>

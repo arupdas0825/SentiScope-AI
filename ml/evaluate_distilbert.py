@@ -1,4 +1,5 @@
 """Run from the repository root. Never train on this split."""
+from datetime import datetime, timezone
 import csv
 import hashlib
 import json
@@ -17,7 +18,9 @@ def main():
     assert len(rows) == 12284 and set(truth) == set(engine.classes)
     start = time.perf_counter()
     pred = [p.label for p in engine.predict([row["text"] for row in rows])]
-    report = dict(model_id=engine.id, model_version=engine.version, classes=engine.classes,
+    report = dict(dataset_name='TweetEval Sentiment (SemEval-2017 Task 4)',
+                  evaluated_at=datetime.now(timezone.utc).isoformat(),
+                  model_id=engine.id, model_version=engine.version, classes=engine.classes,
                   test_sample_count=len(rows), seconds_including_load=time.perf_counter()-start,
                   test_sha256=hashlib.sha256(test.read_bytes()).hexdigest(),
                   accuracy=accuracy_score(truth, pred),

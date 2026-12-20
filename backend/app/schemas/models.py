@@ -21,7 +21,7 @@ class ModelEvaluationMetrics(BaseModel):
     confusion_matrix: List[List[int]]
     classes: List[str]
     training_time_seconds: Optional[float] = None
-    evaluated_at: str
+    evaluated_at: Optional[str] = None
 
 
 class ModelRegistryItem(BaseModel):

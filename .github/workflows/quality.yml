@@ -12,3 +12,5 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install numpy pydantic
       - run: python3 -m unittest discover -s quality -v
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: frontend
